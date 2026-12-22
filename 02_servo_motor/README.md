@@ -1,49 +1,63 @@
-# Lab 2: Servo Motor Control with PWM
+# Lab 02 – Servo Motor Control with PWM
 
-A micro servo motor controlled from a Raspberry Pi 4 using PWM (Pulse Width Modulation), programmed in Python with the `RPi.GPIO` library. Part of the course *Systems and Devices of Applied Artificial Intelligence* at VILNIUS TECH.
+This exercise controls a micro servo from a Raspberry Pi 4 using a 50 Hz PWM signal generated with Python and RPi.GPIO.
 
-## What it does
-The servo shaft moves through 90°, 180° and 0° in a repeating sequence, pausing 1 second at each position. Pressing `Ctrl + C` stops the PWM signal and resets the GPIO pins.
+## What the system does
 
-## How it works
-A servo reads the width of a pulse repeated every 20 ms (50 Hz) and rotates its shaft to the matching angle. The `set_angle()` function converts an angle into a duty cycle:
+The script commands the servo through 90°, 180° and 0° positions in a repeating sequence. It waits one second after each command to allow the servo to move.
 
-```
+## Hardware
+
+- Raspberry Pi 4 Model B
+- Micro servo motor
+- Jumper wires
+
+## Connections
+
+| Servo lead | Connection |
+|---|---|
+| Signal | GPIO 15 (BCM) |
+| Power | 5 V supply |
+| Ground | Ground |
+
+Use a suitable 5 V supply for the servo and connect its ground to Raspberry Pi ground. Avoid drawing motor current from a Raspberry Pi GPIO pin.
+
+## PWM principle
+
+The program creates a 50 Hz PWM signal and uses the following duty-cycle mapping:
+
+```python
 duty = 2 + (angle / 18)
 ```
 
-| Angle | Duty cycle | Pulse width (at 50 Hz) |
-|-------|------------|------------------------|
-| 0°    | 2 %        | 0.4 ms                 |
-| 90°   | 7 %        | 1.4 ms                 |
-| 180°  | 12 %       | 2.4 ms                 |
+| Commanded angle | Duty cycle in script |
+|---:|---:|
+| 0° | 2% |
+| 90° | 7% |
+| 180° | 12% |
 
-After each move the duty cycle is set to 0 to stop the servo from jittering.
-
-## Hardware
-- Raspberry Pi 4 Model B
-- Micro servo motor (Tower Pro)
-- Jumper wires
-
-## Wiring
-| Servo wire | Raspberry Pi  |
-|------------|---------------|
-| Power      | 5V            |
-| Ground     | GND           |
-| Signal     | GPIO 15 (BCM) |
+The exact usable pulse range can vary by servo model. Check the servo's specifications and avoid forcing it against its mechanical limits.
 
 ## Run
+
 ```bash
 python3 servo_control.py
 ```
 
-## What I learned
-- Generating a 50 Hz PWM signal with `GPIO.PWM`
-- Converting an angle to a PWM duty cycle
-- Why servos need time to reach a position
-- Safe shutdown with exception handling and `GPIO.cleanup()`
+The script stops PWM and cleans up the GPIO pins when interrupted with Ctrl + C.
 
-## Photos
-![Servo connected to the Raspberry Pi](servo_setup_1.jpg)
-![Raspberry Pi 4 and servo, top view](servo_setup_2.jpg)
+## Concepts practised
+
+- PWM frequency and duty cycle
+- Mapping a requested angle to a control signal
+- GPIO output configuration
+- Timing and repeated actuation
+- Safe shutdown and GPIO cleanup
+
+## Evidence
+
+![Servo setup](servo_setup_1.jpg)
+
+![Raspberry Pi and servo](servo_setup_2.jpg)
+
 ![Servo wiring](servo_setup_3.jpg)

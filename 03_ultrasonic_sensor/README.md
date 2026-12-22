@@ -1,45 +1,53 @@
-# Lab 3: Distance Measurement with an HC-SR04 Ultrasonic Sensor
+# Lab 03 – Ultrasonic Distance Measurement
 
-An HC-SR04 ultrasonic sensor connected to a Raspberry Pi 4 to measure the distance to nearby objects, programmed in Python with the `RPi.GPIO` library. Part of the course *Systems and Devices of Applied Artificial Intelligence* at VILNIUS TECH.
+This exercise interfaces an HC-SR04 ultrasonic sensor with a Raspberry Pi 4. The Python program triggers the sensor, measures the ECHO pulse duration and estimates the distance to an object.
 
-## What it does
-Once per second the program prints the distance to the nearest object in centimetres. In testing, it measured from a few centimetres to more than 2 metres, and the readings changed as a hand was moved in front of the sensor. Pressing `Ctrl + C` stops the program and resets the GPIO pins.
+## What the system does
 
-## How it works
-The HC-SR04 measures distance using time of flight:
-
-1. The Raspberry Pi sends a 10 microsecond pulse to the **TRIG** pin.
-2. The sensor emits an ultrasonic burst and raises the **ECHO** pin until the reflected sound returns.
-3. The program times how long ECHO stays HIGH.
-4. The sound travelled to the object and back, so:
-
-```
-distance (cm) = pulse duration (s) x 34300 / 2 = pulse duration x 17150
-```
+The script prints a distance measurement in centimetres once per second. The repository includes photographs of the setup, a hand-detection test and example terminal readings.
 
 ## Hardware
+
 - Raspberry Pi 4 Model B
 - HC-SR04 ultrasonic sensor
 - Breadboard and jumper wires
 
-A servo motor was also mounted on the breadboard for possible scanning, but this script only measures distance.
+A servo is visible in the setup photographs, but the committed distance-measurement script does not control it.
 
-## Wiring
-| HC-SR04 pin | Raspberry Pi  |
-|-------------|---------------|
-| VCC         | 5V            |
-| GND         | GND           |
-| TRIG        | GPIO 23 (BCM) |
-| ECHO        | GPIO 24 (BCM) |
+## GPIO connections
 
-Note: the ECHO pin outputs 5 V, while Raspberry Pi GPIO pins work at 3.3 V, so a voltage divider on the ECHO line is recommended.
+| HC-SR04 | Raspberry Pi |
+|---|---|
+| VCC | 5 V |
+| GND | Ground |
+| TRIG | GPIO 23 (BCM) |
+| ECHO | GPIO 24 (BCM), through a suitable voltage divider/level shifter |
+
+**Electrical note:** HC-SR04 ECHO is a 5 V signal, while Raspberry Pi GPIO is 3.3 V tolerant. Do not connect ECHO directly to a Pi GPIO pin. Use a correctly designed voltage divider or logic-level shifter.
+
+## Measurement principle
+
+1. The Pi sends a 10 µs trigger pulse.
+2. The sensor emits an ultrasonic burst.
+3. The ECHO signal remains HIGH for the round-trip travel time.
+4. The script estimates distance using the speed of sound:
+
+```
+distance (cm) = echo duration (s) × 34300 / 2
+```
+
+The division by two accounts for the sound travelling to the object and back.
 
 ## Run
+
 ```bash
 python3 distancesensor.py
 ```
 
-## Example output
+The script uses GPIO 23 as TRIG and GPIO 24 as ECHO. It currently waits for ECHO transitions without a timeout; adding bounded waits is an important robustness improvement before relying on the script in unattended operation.
+
+## Example output recorded in the lab
+
 ```
 Distance: 117.42 cm
 Distance: 95.74 cm
@@ -47,17 +55,20 @@ Distance: 41.77 cm
 Distance: 5.18 cm
 ```
 
-## What I learned
-- Reading a sensor with GPIO input and output pins
-- Measuring pulse width with `time.time()`
-- Converting time of flight into distance with the speed of sound
-- How readings vary with the object and the environment
+These are example readings documented for the exercise, not a calibrated accuracy specification.
 
-## Possible improvements
-- Add timeouts to the echo loops so the program cannot hang if no echo returns
-- Average several readings to smooth out noise
+## Concepts practised
 
-## Photos
-![Circuit setup with the Raspberry Pi, HC-SR04 and servo](ultrasonic_setup.jpg)
-![Hand placed in front of the sensor](ultrasonic_hand_test.jpg)
-![Distance readings in the terminal](ultrasonic_readings.jpg)
+- Digital sensor interfacing
+- Trigger/echo pulse timing
+- Time-of-flight distance calculation
+- Translating sensor signals into physical measurements
+- Identifying electrical and software limitations
+
+## Evidence
+
+![Ultrasonic sensor setup](ultrasonic_setup.jpg)
+
+![Hand test](ultrasonic_hand_test.jpg)
+
+![Example distance readings](ultrasonic_readings.jpg)
